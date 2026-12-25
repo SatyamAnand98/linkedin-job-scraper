@@ -1,5 +1,34 @@
 import { MongoClient } from 'mongodb';
 
+// One shared client (and pool) per URI, cached on globalThis so warm
+// serverless instances and the multiple collection providers
+// (runs/alerts/users/otps) reuse it instead of each opening its own pool.
+function getSharedClientPromise(uri) {
+    if (!globalThis.__mongoClientPromises) {
+        globalThis.__mongoClientPromises = new Map();
+    }
+
+    if (!globalThis.__mongoClientPromises.has(uri)) {
+        const client = new MongoClient(uri, {
+            maxPoolSize: 1,
+            minPoolSize: 0,
+            maxIdleTimeMS: 10000,
+            waitQueueTimeoutMS: 10000,
+        });
+        const clientPromise = client.connect().catch((error) => {
+            // Reset on failure so the next request retries instead of
+            // reusing a permanently rejected promise.
+            if (globalThis.__mongoClientPromises.get(uri) === clientPromise) {
+                globalThis.__mongoClientPromises.delete(uri);
+            }
+            throw error;
+        });
+        globalThis.__mongoClientPromises.set(uri, clientPromise);
+    }
+
+    return globalThis.__mongoClientPromises.get(uri);
+}
+
 function stripDocumentMetadata(document) {
     if (!document) {
         return null;
@@ -70,7 +99,6 @@ export class MongoCollectionProvider {
         this.uri = uri;
         this.databaseName = databaseName;
         this.collectionName = collectionName;
-        this.clientPromise = null;
         this.indexPromises = new Map();
     }
 
@@ -79,23 +107,22 @@ export class MongoCollectionProvider {
     }
 
     async close() {
-        if (!this.clientPromise) {
+        this.indexPromises.clear();
+
+        // The client is shared across providers; only the first close()
+        // actually closes it, later ones are no-ops.
+        const clientPromise = globalThis.__mongoClientPromises?.get(this.uri);
+        if (!clientPromise) {
             return;
         }
+        globalThis.__mongoClientPromises.delete(this.uri);
 
-        const client = await this.clientPromise;
-        await client.close();
-        this.clientPromise = null;
-        this.indexPromises.clear();
+        const client = await clientPromise.catch(() => null);
+        await client?.close();
     }
 
     async database() {
-        if (!this.clientPromise) {
-            const client = new MongoClient(this.uri);
-            this.clientPromise = client.connect();
-        }
-
-        const client = await this.clientPromise;
+        const client = await getSharedClientPromise(this.uri);
         return client.db(this.databaseName);
     }
 
@@ -114,7 +141,10 @@ export class MongoCollectionProvider {
             this.indexPromises.set(key, (async () => {
                 const collection = await this.collection();
                 await Promise.all(indexes.map(({ fields, options = {} }) => collection.createIndex(fields, options)));
-            })());
+            })().catch((error) => {
+                this.indexPromises.delete(key);
+                throw error;
+            }));
         }
 
         await this.indexPromises.get(key);
@@ -136,8 +166,7 @@ export async function migrateLegacyMongoStorage({
         return { migratedDocuments: 0, collectionsTouched: 0 };
     }
 
-    const client = new MongoClient(uri);
-    await client.connect();
+    const client = await getSharedClientPromise(uri);
 
     try {
         const db = client.db(databaseName);
@@ -204,7 +233,7 @@ export async function migrateLegacyMongoStorage({
             collectionsTouched: operationsByCollection.size,
         };
     } finally {
-        await client.close();
+        // Shared global client: leave it open for the providers.
     }
 }
 
