@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import jwt from 'jsonwebtoken';
 
 import { hasPermission, resolvePermissions } from './permissions.js';
+import { createGoogleLoginAttempt, exchangeGoogleCode, parseGoogleState, validateNextPath, verifyGoogleIdToken } from './google.js';
 
 function httpError(statusCode, message, code) {
     const error = new Error(message);
@@ -64,6 +65,7 @@ function sanitizeIdentity(identity, authType) {
         email: identity.email ?? null,
         name: identity.name,
         phoneNumber: identity.phoneNumber ?? null,
+        avatarUrl: identity.avatarUrl ?? null,
         role: identity.role,
         permissions: resolvePermissions(identity),
         authType,
@@ -99,6 +101,7 @@ export function createAuthService(authConfig, {
     userRepository = null,
     otpRepository = null,
     emailService = null,
+    fetchImpl = fetch,
 } = {}) {
     const identities = authConfig.identities ?? [];
 
@@ -185,6 +188,111 @@ export function createAuthService(authConfig, {
         }
     }
 
+    function isGoogleConfigured() {
+        return Boolean(authConfig.google?.clientId && authConfig.google?.clientSecret && userRepository);
+    }
+
+    async function issueUserSession({ existingUser, email, name, avatarUrl = null, authProvider = null }) {
+        const now = new Date().toISOString();
+        const apiKey = generateApiKey();
+        const existingHashes = [...(existingUser?.apiKeyHashes ?? [])];
+        if (existingUser?.apiKeyHash && !existingHashes.some((k) => k.hash === existingUser.apiKeyHash)) {
+            existingHashes.push({ hash: existingUser.apiKeyHash, preview: existingUser.apiKeyPreview, createdAt: existingUser.createdAt || now });
+        }
+        existingHashes.push({ hash: hashToken(apiKey), preview: `${apiKey.slice(0, 8)}...`, createdAt: now });
+        const existingName = `${existingUser?.name ?? ''}`.trim();
+        const nextUser = {
+            ...(existingUser ? toUserDocument(existingUser) : {}),
+            userId: existingUser?.userId ?? randomBytes(12).toString('hex'),
+            clientId: existingUser?.clientId ?? generateClientId(),
+            email,
+            emailNormalized: email,
+            name: (existingName && existingName.toLowerCase() !== email ? existingName : `${name ?? existingName ?? email}`.trim()) || email,
+            avatarUrl: avatarUrl ?? existingUser?.avatarUrl ?? null,
+            role: existingUser?.role ?? authConfig.defaultUserRole,
+            permissions: existingUser?.permissions ?? [],
+            authProviders: {
+                ...(existingUser?.authProviders ?? {}),
+                ...(authProvider ? { [authProvider.name]: { ...authProvider.profile, lastLoginAt: now } } : {}),
+            },
+            apiKeyHash: hashToken(apiKey),
+            apiKeyPreview: `${apiKey.slice(0, 8)}...`,
+            apiKeyHashes: existingHashes.slice(-5),
+            createdAt: existingUser?.createdAt ?? now,
+            updatedAt: now,
+            verifiedAt: now,
+            lastLoginAt: now,
+        };
+        await userRepository.saveUser(nextUser);
+        return { user: sanitizeIdentity(nextUser, 'api_key'), apiKey, created: !existingUser, storedUser: nextUser };
+    }
+
+    function beginGoogleLogin({ redirectUri, next }) {
+        if (!isGoogleConfigured()) throw httpError(503, 'Google sign-in is not configured yet.', 'google_not_configured');
+        return createGoogleLoginAttempt({
+            clientId: authConfig.google.clientId,
+            redirectUri: authConfig.google.redirectUri ?? redirectUri,
+            next,
+            jwtSecret: authConfig.jwtSecret,
+        });
+    }
+
+    async function completeGoogleLogin({ code, state, stateCookieValue, redirectUri }) {
+        if (!isGoogleConfigured()) throw httpError(503, 'Google sign-in is not configured yet.', 'google_not_configured');
+        if (!code) throw httpError(400, 'Google sign-in was cancelled.', 'google_cancelled');
+        const parsed = parseGoogleState(state, stateCookieValue, authConfig.jwtSecret);
+        const effectiveRedirectUri = authConfig.google.redirectUri ?? redirectUri;
+        const idToken = await exchangeGoogleCode({
+            code,
+            codeVerifier: parsed.codeVerifier,
+            clientId: authConfig.google.clientId,
+            clientSecret: authConfig.google.clientSecret,
+            redirectUri: effectiveRedirectUri,
+            fetchImpl,
+        });
+        const profile = await verifyGoogleIdToken(idToken, {
+            clientId: authConfig.google.clientId,
+            nonce: parsed.nonce,
+            fetchImpl,
+        });
+        const email = normalizeEmail(profile.email);
+        const allowedDomains = authConfig.google.allowedDomains ?? [];
+        if (allowedDomains.length && !allowedDomains.includes(email.split('@')[1])) {
+            throw httpError(403, 'This Google account is not allowed for this workspace.', 'google_domain_not_allowed');
+        }
+        const existingUser = await userRepository.findByEmail(email);
+        const session = await issueUserSession({
+            existingUser,
+            email,
+            name: profile.name,
+            avatarUrl: typeof profile.picture === 'string' ? profile.picture.slice(0, 500) : null,
+            authProvider: { name: 'google', profile: { sub: profile.sub, email } },
+        });
+        // One-time exchange code: only its hash is stored; the raw code travels
+        // in an httpOnly cookie, never in a URL, and is cleared on first use.
+        const exchangeCode = randomBytes(32).toString('base64url');
+        await userRepository.saveUser({
+            ...session.storedUser,
+            googleExchange: { hash: hashToken(exchangeCode), expiresAt: new Date(Date.now() + 120000).toISOString() },
+        });
+        return { exchangeCode, next: validateNextPath(parsed.next), created: session.created };
+    }
+
+    async function exchangeGoogleSession(exchangeCode) {
+        if (!exchangeCode || !userRepository?.findByGoogleExchangeHash) {
+            throw httpError(401, 'Google sign-in expired. Please try again.', 'google_exchange_expired');
+        }
+        const user = await userRepository.findByGoogleExchangeHash(hashToken(exchangeCode));
+        if (!user?.googleExchange || Date.parse(user.googleExchange.expiresAt) < Date.now()) {
+            throw httpError(401, 'Google sign-in expired. Please try again.', 'google_exchange_expired');
+        }
+        // Clear first (single use), then rotate a fresh API key for this browser.
+        const { googleExchange, ...rest } = toUserDocument(user);
+        await userRepository.saveUser(rest);
+        const session = await issueUserSession({ existingUser: rest, email: rest.emailNormalized, name: rest.name });
+        return { user: session.user, apiKey: session.apiKey, created: false };
+    }
+
     async function requestEmailOtp({ email, name }) {
         ensureOtpAuthConfigured();
 
@@ -245,53 +353,14 @@ export function createAuthService(authConfig, {
             throw httpError(401, 'Invalid OTP.', 'unauthorized');
         }
 
-        const now = new Date().toISOString();
         const existingUser = userRepository ? await userRepository.findByEmail(normalizedEmail) : null;
-        const apiKey = generateApiKey();
-
-        const newKeyEntry = {
-            hash: hashToken(apiKey),
-            preview: `${apiKey.slice(0, 8)}...`,
-            createdAt: now,
-        };
-
-        const existingHashes = existingUser?.apiKeyHashes || [];
-        if (existingUser?.apiKeyHash && !existingHashes.some(k => k.hash === existingUser.apiKeyHash)) {
-            existingHashes.push({
-                hash: existingUser.apiKeyHash,
-                preview: existingUser.apiKeyPreview,
-                createdAt: existingUser.createdAt || now,
-            });
-        }
-
-        existingHashes.push(newKeyEntry);
-        const activeHashes = existingHashes.slice(-5);
-
-        const nextUser = {
-            ...(existingUser ? toUserDocument(existingUser) : {}),
-            userId: existingUser?.userId ?? randomBytes(12).toString('hex'),
-            clientId: existingUser?.clientId ?? generateClientId(),
+        const session = await issueUserSession({
+            existingUser,
             email: normalizedEmail,
-            emailNormalized: normalizedEmail,
-            name: `${name ?? challenge.name ?? existingUser?.name ?? normalizedEmail}`.trim(),
-            role: existingUser?.role ?? authConfig.defaultUserRole,
-            permissions: existingUser?.permissions ?? [],
-            apiKeyHash: hashToken(apiKey),
-            apiKeyPreview: `${apiKey.slice(0, 8)}...`,
-            apiKeyHashes: activeHashes,
-            createdAt: existingUser?.createdAt ?? now,
-            updatedAt: now,
-            verifiedAt: now,
-        };
-
-        await userRepository.saveUser(nextUser);
+            name: name ?? challenge.name,
+        });
         await otpRepository.deleteOtpChallenge(normalizedEmail);
-
-        return {
-            user: sanitizeIdentity(nextUser, 'api_key'),
-            apiKey,
-            created: !existingUser,
-        };
+        return { user: session.user, apiKey: session.apiKey, created: session.created };
     }
 
     async function updateProfile({ identity, name, phoneNumber }) {
@@ -328,6 +397,10 @@ export function createAuthService(authConfig, {
         authorize,
         requestEmailOtp,
         verifyEmailOtp,
+        isGoogleConfigured,
+        beginGoogleLogin,
+        completeGoogleLogin,
+        exchangeGoogleSession,
         updateProfile,
     };
 }

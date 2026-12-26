@@ -128,6 +128,12 @@ export function loadConfig(env = process.env) {
             otpTtlSeconds: parseInteger(env.LINKEDIN_JOBS_OTP_TTL_SECONDS, 600),
             otpSecret: env.LINKEDIN_JOBS_OTP_SECRET ?? jwtSecret,
             defaultUserRole: env.LINKEDIN_JOBS_DEFAULT_USER_ROLE ?? 'user',
+            google: {
+                clientId: env.GOOGLE_CLIENT_ID ?? null,
+                clientSecret: env.GOOGLE_CLIENT_SECRET ?? null,
+                redirectUri: env.GOOGLE_REDIRECT_URI ?? null,
+                allowedDomains: (env.GOOGLE_ALLOWED_DOMAINS ?? '').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean),
+            },
         },
         storage: {
             provider: storageProvider,

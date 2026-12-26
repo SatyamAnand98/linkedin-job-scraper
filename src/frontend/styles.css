@@ -2365,3 +2365,18 @@ body.score-range-dragging {
         text-align: center;
     }
 }
+
+/* Google sign-in */
+.auth-providers { display: grid; gap: 18px; }
+.button--google {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    width: 100%; min-height: 52px; padding: 0 20px; border-radius: 14px;
+    background: #fff; color: #1f1f1f; border: 1px solid #dadce0;
+    font-weight: 600; font-size: 1rem; text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,.25); transition: box-shadow .15s ease, transform .15s ease;
+}
+.button--google:hover { box-shadow: 0 6px 18px rgba(0,0,0,.35); transform: translateY(-1px); }
+.button--google:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.button--google[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+.auth-divider { display: flex; align-items: center; gap: 14px; color: var(--text-muted); font-size: .85rem; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.12); }

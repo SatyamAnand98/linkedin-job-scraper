@@ -350,6 +350,11 @@ export class MongoUserRepository {
         return collection.findOne({ emailNormalized });
     }
 
+    async findByGoogleExchangeHash(hash) {
+        const collection = await this.provider.collection();
+        return collection.findOne({ 'googleExchange.hash': hash });
+    }
+
     async findByClientId(clientId) {
         const collection = await this.provider.collection();
         return collection.findOne({ clientId });

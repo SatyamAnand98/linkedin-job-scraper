@@ -22,6 +22,7 @@ import {
     migrateLegacyMongoStorage,
 } from '../storage/mongo-repositories.js';
 import { parseJobsSearchRequest } from './search-request.js';
+import { GOOGLE_EXCHANGE_COOKIE, GOOGLE_STATE_COOKIE } from '../auth/google.js';
 
 function replyWithError(reply, error) {
     const statusCode = error.statusCode ?? 500;
@@ -277,6 +278,19 @@ async function loadFrontendBinaryAsset(fileName) {
     }
 
     return frontendBinaryAssetCache.get(fileName);
+}
+
+function parseCookies(request) {
+    const cookies = {};
+    for (const part of `${request.headers.cookie ?? ''}`.split(';')) {
+        const index = part.indexOf('=');
+        if (index > 0) cookies[part.slice(0, index).trim()] = decodeURIComponent(part.slice(index + 1).trim());
+    }
+    return cookies;
+}
+
+function authCookie(name, value, { maxAge, path = '/', secure }) {
+    return `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 }
 
 export function createApiServer(options = {}) {
@@ -626,6 +640,88 @@ export function createApiServer(options = {}) {
                 name: request.body?.name,
             });
             reply.code(201).send(result);
+        } catch (error) {
+            replyWithError(reply, error);
+        }
+    });
+
+    server.get('/v1/auth/providers', async () => ({
+        google: Boolean(authService.isGoogleConfigured?.()),
+        emailOtp: true,
+    }));
+
+    server.get('/v1/auth/google', async (request, reply) => {
+        try {
+            await ensureInitialized();
+            const origin = getRequestOrigin(request);
+            const attempt = authService.beginGoogleLogin({
+                redirectUri: `${origin}/v1/auth/google/callback`,
+                next: request.query?.next,
+            });
+            reply
+                .header('cache-control', 'no-store')
+                .header('referrer-policy', 'no-referrer')
+                .header('set-cookie', authCookie(GOOGLE_STATE_COOKIE, attempt.stateCookieValue, {
+                    maxAge: attempt.maxAge,
+                    path: '/v1/auth/google',
+                    secure: origin.startsWith('https://'),
+                }))
+                .redirect(attempt.url);
+        } catch (error) {
+            reply.redirect(`/login?error=${encodeURIComponent(error.code ?? 'google_not_configured')}`);
+        }
+    });
+
+    server.get('/v1/auth/google/callback', async (request, reply) => {
+        const origin = getRequestOrigin(request);
+        const secure = origin.startsWith('https://');
+        const clearState = authCookie(GOOGLE_STATE_COOKIE, '', { maxAge: 0, path: '/v1/auth/google', secure });
+        try {
+            await ensureInitialized();
+            if (request.query?.error) {
+                throw Object.assign(new Error('Google sign-in was cancelled.'), { code: 'google_cancelled' });
+            }
+            const result = await authService.completeGoogleLogin({
+                code: request.query?.code,
+                state: request.query?.state,
+                stateCookieValue: parseCookies(request)[GOOGLE_STATE_COOKIE],
+                redirectUri: `${origin}/v1/auth/google/callback`,
+            });
+            reply
+                .header('cache-control', 'no-store')
+                .header('referrer-policy', 'no-referrer')
+                .header('set-cookie', [
+                    clearState,
+                    authCookie(GOOGLE_EXCHANGE_COOKIE, result.exchangeCode, {
+                        maxAge: 120,
+                        path: '/v1/auth/google',
+                        secure,
+                    }),
+                ])
+                .redirect(`/login?google=complete&next=${encodeURIComponent(result.next)}`);
+        } catch (error) {
+            serviceLogger.warn('Google sign-in failed.', { code: error.code ?? 'google_failed' });
+            reply
+                .header('cache-control', 'no-store')
+                .header('set-cookie', clearState)
+                .redirect(`/login?error=${encodeURIComponent(error.code ?? 'google_failed')}`);
+        }
+    });
+
+    server.post('/v1/auth/google/exchange', async (request, reply) => {
+        const origin = getRequestOrigin(request);
+        try {
+            await ensureInitialized();
+            const result = await authService.exchangeGoogleSession(parseCookies(request)[GOOGLE_EXCHANGE_COOKIE]);
+            reply
+                .header('cache-control', 'no-store')
+                .header('set-cookie', authCookie(GOOGLE_EXCHANGE_COOKIE, '', {
+                    maxAge: 0,
+                    path: '/v1/auth/google',
+                    secure: origin.startsWith('https://'),
+                }))
+                .code(201)
+                .send(result);
         } catch (error) {
             replyWithError(reply, error);
         }

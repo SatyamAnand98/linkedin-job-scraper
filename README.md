@@ -359,3 +359,21 @@ Core package and product surfaces:
 - The scraper still uses LinkedIn public guest job search and guest job-posting pages.
 - LinkedIn can change markup or rate-limit traffic; Apify proxy support remains available through actor input.
 - API run records are stored under `storage/api-runs` by default.
+
+## Google sign-in
+
+The login page offers **Continue with Google** alongside email OTP. Both create/link the same account by verified email, preserving role, permissions, alerts, and applied jobs.
+
+Setup (Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID, Web application):
+
+- Authorized JavaScript origin: `https://jobs.satyamanand.in`
+- Authorized redirect URI: `https://jobs.satyamanand.in/v1/auth/google/callback`
+- For local development also add `http://localhost:3000/v1/auth/google/callback`
+
+Environment variables:
+
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (required to enable the button)
+- `GOOGLE_REDIRECT_URI` (optional; defaults to `<origin>/v1/auth/google/callback`)
+- `GOOGLE_ALLOWED_DOMAINS` (optional comma-separated allowlist, e.g. `yourcompany.com`)
+
+Security: authorization-code flow with PKCE (S256), signed state + nonce, server-side ID-token verification against Google JWKS (issuer, audience, expiry, `email_verified`), and a single-use 2-minute exchange code in an httpOnly cookie — session keys never appear in URLs.

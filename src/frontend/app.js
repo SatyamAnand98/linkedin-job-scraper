@@ -30,6 +30,7 @@ const paginationFooter = isBrowser ? document.querySelector('.pagination-footer'
 const resetFiltersButton = isBrowser ? document.querySelector('#reset-filters') : null;
 const requestOtpButton = isBrowser ? document.querySelector('#request-otp') : null;
 const verifyOtpButton = isBrowser ? document.querySelector('#verify-otp') : null;
+const googleLoginButton = isBrowser ? document.querySelector('#google-login') : null;
 const otpFieldRow = isBrowser ? document.querySelector('[data-otp-field]') : null;
 const otpSubmitRow = isBrowser ? document.querySelector('[data-otp-submit]') : null;
 const otpHint = isBrowser ? document.querySelector('[data-otp-hint]') : null;
@@ -492,6 +493,7 @@ function bootstrap() {
     previousPageButton?.addEventListener('click', () => changePageNumber(-1));
     resetFiltersButton?.addEventListener('click', handleReset);
     requestOtpButton?.addEventListener('click', handleRequestOtp);
+    void initGoogleLogin();
     verifyOtpButton?.addEventListener('click', handleVerifyOtp);
     getField('signupEmail')?.addEventListener('input', handleAuthEmailInput);
     getField('signupOtp')?.addEventListener('input', handleOtpInput);
@@ -638,7 +640,8 @@ function getNextPath() {
     }
 
     const params = new URLSearchParams(window.location.search);
-    return params.get('next') || authRedirect;
+    const next = params.get('next') || '';
+    return next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : authRedirect;
 }
 
 function redirectToLogin() {
@@ -1098,6 +1101,53 @@ async function handleSendEmail() {
     }
 }
 
+const GOOGLE_ERROR_MESSAGES = {
+    google_cancelled: 'Google sign-in was cancelled. You can try again or use email OTP.',
+    google_not_configured: 'Google sign-in is not available yet. Please use email OTP.',
+    google_domain_not_allowed: 'This Google account is not allowed here. Try another account or email OTP.',
+    google_state_invalid: 'Google sign-in expired. Please try again.',
+    google_exchange_expired: 'Google sign-in expired. Please try again.',
+};
+
+async function initGoogleLogin() {
+    if (authMode !== 'login' || !googleLoginButton) {
+        return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const next = getNextPath();
+    googleLoginButton.href = `/v1/auth/google?next=${encodeURIComponent(next)}`;
+    if (params.get('error')) {
+        showStatus(GOOGLE_ERROR_MESSAGES[params.get('error')] ?? 'Google sign-in failed. Please try again or use email OTP.', 'error');
+    }
+    try {
+        const providers = await request('/v1/auth/providers');
+        if (!providers.google) {
+            googleLoginButton.setAttribute('aria-disabled', 'true');
+            googleLoginButton.title = 'Google sign-in is not configured yet';
+        }
+    } catch {}
+    if (params.get('google') === 'complete') {
+        setLoadingState(true);
+        showStatus('Finishing Google sign-in...');
+        try {
+            const response = await request('/v1/auth/google/exchange', { method: 'POST' });
+            setActiveApiKey(response.apiKey);
+            const profile = normalizeSessionProfile(response.user);
+            saveSessionProfile(profile);
+            fillSessionFields(profile);
+            persistPreferences();
+            renderSessionChrome(profile);
+            showStatus(`Signed in as ${response.user.email}. Redirecting...`, 'success');
+            window.setTimeout(() => window.location.assign(next), 400);
+        } catch (error) {
+            showStatus(GOOGLE_ERROR_MESSAGES[error.code] ?? error.message, 'error');
+            window.history.replaceState({}, '', `/login?next=${encodeURIComponent(next)}`);
+        } finally {
+            setLoadingState(false);
+        }
+    }
+}
+
 async function handleRequestOtp() {
     const email = readTrimmedFieldValue('signupEmail');
     if (!email) {
@@ -1465,7 +1515,9 @@ async function request(path, options) {
     const payload = text ? JSON.parse(text) : {};
 
     if (!response.ok) {
-        throw new Error(payload.error ?? `Request failed with status ${response.status}`);
+        const error = new Error(payload.error ?? `Request failed with status ${response.status}`);
+        error.code = payload.code;
+        throw error;
     }
 
     return payload;
