@@ -378,14 +378,14 @@ export function createApiServer(options = {}) {
         }
 
         reply
-            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, must-revalidate')
+            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400')
             .type('text/html; charset=utf-8')
             .send(body);
     }
 
     async function sendFrontendAsset(reply, fileName, contentType, { binary = false } = {}) {
         reply
-            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, must-revalidate')
+            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400')
             .type(contentType)
             .send(binary ? await loadFrontendBinaryAsset(fileName) : await loadFrontendTextAsset(fileName));
     }
@@ -541,14 +541,14 @@ export function createApiServer(options = {}) {
 
     server.get('/robots.txt', async (request, reply) => {
         reply
-            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, must-revalidate')
+            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400')
             .type('text/plain; charset=utf-8')
             .send(buildRobotsTxt(request));
     });
 
     server.get('/sitemap.xml', async (request, reply) => {
         reply
-            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, must-revalidate')
+            .header('cache-control', isDevFrontendMode ? 'no-store' : 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400')
             .type('application/xml; charset=utf-8')
             .send(buildSitemapXml(request));
     });
