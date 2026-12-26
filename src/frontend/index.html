@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ApplyDesk Cloud | Search Jobs That Actually Match Your Resume</title>
-    <meta name="description" content="Upload your resume once. ApplyDesk scores every job for fit, so you apply only where your skills already line up — and get alerts when a strong match appears.">
+    <title>ApplyDesk — Jobs that fit your resume</title>
+    <meta name="description" content="Upload your resume once. Every job, scored for fit.">
     <link rel="stylesheet" href="/app/styles.css">
 </head>
 <body data-page="home">
@@ -13,21 +13,16 @@
             <div class="topbar">
                 <a class="brand" href="/">
                     <span class="brand__mark">AD</span>
-                    <span class="brand__text">
-                        <strong>ApplyDesk</strong>
-                        <span>Resume-matched jobs</span>
-                    </span>
+                    <span class="brand__text"><strong>ApplyDesk</strong></span>
                 </a>
                 <nav class="topbar__nav" aria-label="Primary">
-                    <a href="#how">How it works</a>
-                    <a href="#scoring">Fit score</a>
+                    <a href="#how">How</a>
                     <a href="#pricing">Pricing</a>
-                    <a href="#faq">FAQ</a>
                 </nav>
                 <div class="topbar__actions">
                     <a class="button button--ghost" data-guest-only href="/login">Sign in</a>
-                    <a class="button button--primary" data-guest-only href="/login">Get started free</a>
-                    <a class="button button--primary" data-auth-only hidden href="/app/account">Open dashboard</a>
+                    <a class="button button--primary" data-guest-only href="/login">Get started</a>
+                    <a class="button button--primary" data-auth-only hidden href="/app/account">Dashboard</a>
                     <button type="button" class="button button--ghost" data-signout hidden>Log out</button>
                 </div>
             </div>
@@ -37,195 +32,112 @@
             <section class="hero">
                 <div class="hero__grid">
                     <div class="hero__copy">
-                        <p class="hero__eyebrow">Stop mass-applying</p>
-                        <h1>Apply to jobs that <em>actually fit</em> your resume.</h1>
-                        <p class="hero__sub">Upload your resume once. ApplyDesk scores every role against it — so instead of sending hundreds of blind applications, you spend your time on the jobs you can genuinely win.</p>
+                        <h1>Jobs that <em>fit</em> your resume.</h1>
+                        <p class="hero__sub">Upload once. Every role, scored 1–10.</p>
                         <div class="hero__actions">
                             <a class="button button--accent button--lg" data-guest-only href="/login">Get started free</a>
-                            <a class="button button--accent button--lg" data-auth-only hidden href="/app/search">Search matched jobs</a>
-                            <a class="button button--ghost button--lg" href="#how">See how it works</a>
-                        </div>
-                        <div class="hero__proof">
-                            <span><strong>No password</strong> — Google or email code</span>
-                            <span><strong>1–10 fit score</strong> on every job</span>
-                            <span><strong>Free</strong> to start</span>
+                            <a class="button button--accent button--lg" data-auth-only hidden href="/app/search">Search jobs</a>
                         </div>
                     </div>
 
                     <div class="product-window" aria-label="Preview of ApplyDesk job matches">
-                        <div class="product-window__bar"><i></i><i></i><i></i><span class="product-window__url">jobs.satyamanand.in/app/search</span></div>
+                        <div class="product-window__bar"><i></i><i></i><i></i></div>
                         <div class="product-window__body">
-                            <div class="pw-head"><strong>Jobs matched to your resume</strong><span>Sorted by fit</span></div>
-                            <div class="pw-resume">
-                                <span class="pw-resume__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
-                                <div><strong>Your resume is scoring every job</strong><span>Skills, experience and role titles compared automatically</span></div>
-                            </div>
                             <article class="pw-job">
                                 <span class="pw-job__logo" style="background:#0B6B4F">S</span>
                                 <div class="pw-job__main">
                                     <div class="pw-job__title">Senior Backend Engineer</div>
-                                    <div class="pw-job__meta">Fintech · Bengaluru · Hybrid</div>
-                                    <div class="pw-tags"><span class="pw-tag pw-tag--match">Node.js ✓</span><span class="pw-tag pw-tag--match">Kafka ✓</span><span class="pw-tag pw-tag--match">Payments ✓</span><span class="pw-tag">Kubernetes</span></div>
+                                    <div class="pw-job__meta">Bengaluru · Hybrid</div>
+                                    <div class="pw-tags"><span class="pw-tag pw-tag--match">Node.js ✓</span><span class="pw-tag pw-tag--match">Kafka ✓</span></div>
                                 </div>
-                                <div class="pw-score"><div class="pw-score__num">9.2<small>/10</small></div><div class="pw-score__label">Fit score</div><div class="pw-bar"><i style="width:92%"></i></div></div>
+                                <div class="pw-score"><div class="pw-score__num">9.2</div><div class="pw-bar"><i style="width:92%"></i></div></div>
                             </article>
                             <article class="pw-job">
                                 <span class="pw-job__logo" style="background:#101828">A</span>
                                 <div class="pw-job__main">
-                                    <div class="pw-job__title">Platform Engineer, AI Tooling</div>
-                                    <div class="pw-job__meta">AI SaaS · Remote, India</div>
-                                    <div class="pw-tags"><span class="pw-tag pw-tag--match">TypeScript ✓</span><span class="pw-tag pw-tag--match">LLM APIs ✓</span><span class="pw-tag">Go</span></div>
+                                    <div class="pw-job__title">Platform Engineer</div>
+                                    <div class="pw-job__meta">Remote, India</div>
+                                    <div class="pw-tags"><span class="pw-tag pw-tag--match">TypeScript ✓</span><span class="pw-tag">Go</span></div>
                                 </div>
-                                <div class="pw-score"><div class="pw-score__num">8.6<small>/10</small></div><div class="pw-score__label">Fit score</div><div class="pw-bar"><i style="width:86%"></i></div></div>
+                                <div class="pw-score"><div class="pw-score__num">8.6</div><div class="pw-bar"><i style="width:86%"></i></div></div>
                             </article>
                             <article class="pw-job">
                                 <span class="pw-job__logo" style="background:#B7791F">M</span>
                                 <div class="pw-job__main">
                                     <div class="pw-job__title">Full-Stack Developer</div>
-                                    <div class="pw-job__meta">Marketplace · Hyderabad</div>
-                                    <div class="pw-tags"><span class="pw-tag pw-tag--match">React ✓</span><span class="pw-tag">Java</span><span class="pw-tag">Spring</span></div>
+                                    <div class="pw-job__meta">Hyderabad</div>
+                                    <div class="pw-tags"><span class="pw-tag pw-tag--match">React ✓</span><span class="pw-tag">Java</span></div>
                                 </div>
-                                <div class="pw-score pw-score--mid"><div class="pw-score__num">5.4<small>/10</small></div><div class="pw-score__label">Fit score</div><div class="pw-bar"><i style="width:54%"></i></div></div>
+                                <div class="pw-score pw-score--mid"><div class="pw-score__num">5.4</div><div class="pw-bar"><i style="width:54%"></i></div></div>
                             </article>
-                            <div class="pw-foot">
-                                <div><strong>Alert set: fit score 8+</strong><span>We email you only when a strong match is posted.</span></div>
-                                <span class="pw-foot__badge">No spam</span>
-                            </div>
                         </div>
                     </div>
                 </div>
             </section>
 
             <section class="section" id="how">
-                <div class="section__head">
-                    <p class="section-heading__eyebrow">How it works</p>
-                    <h2>Three steps. No blind applications.</h2>
-                    <p class="section__sub">Most job portals show you everything and let you guess. ApplyDesk reads your resume first, then ranks the market for you.</p>
-                </div>
                 <div class="steps">
                     <article class="step">
                         <div class="step__num">1</div>
-                        <h3>Sign in, add your resume</h3>
-                        <p>Continue with Google or a one-time email code — no password to create or forget. Upload your resume or paste its link.</p>
+                        <h3>Add your resume</h3>
+                        <p>Google or email code. No password.</p>
                     </article>
                     <article class="step">
                         <div class="step__num">2</div>
-                        <h3>See your fit score</h3>
-                        <p>Every job is scored 1–10 against your skills and experience, with the matching skills shown — so you know <em>why</em> a role fits before you apply.</p>
+                        <h3>See the fit</h3>
+                        <p>Skills, experience, role — scored.</p>
                     </article>
                     <article class="step">
                         <div class="step__num">3</div>
-                        <h3>Get alerted, stay organised</h3>
-                        <p>Save a search with a minimum fit score and a schedule. Strong matches land in your inbox; jobs you have applied to stop cluttering your results.</p>
+                        <h3>Get alerts</h3>
+                        <p>Strong matches only, on your schedule.</p>
                     </article>
-                </div>
-            </section>
-
-            <section class="section" id="scoring">
-                <div class="split">
-                    <div>
-                        <p class="section-heading__eyebrow">The fit score</p>
-                        <h2>Know where you stand before you apply.</h2>
-                        <p class="section__sub">A job title tells you almost nothing. The fit score compares the actual job description with your actual resume.</p>
-                        <ul class="check-list">
-                            <li><span><strong>Skills overlap</strong> — the tools and technologies the role asks for, matched against your resume.</span></li>
-                            <li><span><strong>Experience level</strong> — seniority the posting expects versus the years you bring.</span></li>
-                            <li><span><strong>Role alignment</strong> — whether the title and responsibilities match the work you have done.</span></li>
-                            <li><span><strong>Transparent breakdown</strong> — open any job to see exactly what matched and what is missing.</span></li>
-                        </ul>
-                    </div>
-                    <div class="score-card">
-                        <h3>Inside a 9.2 fit score</h3>
-                        <p>Senior Backend Engineer, compared with your resume:</p>
-                        <div class="score-row"><div class="score-row__label">Skills overlap<span>Node.js, Kafka, payments, AWS</span></div><div class="score-row__bar"><i style="width:94%"></i></div><div class="score-row__val">9.4<small>/10</small></div></div>
-                        <div class="score-row"><div class="score-row__label">Experience level<span>5+ years asked · you have 5+</span></div><div class="score-row__bar"><i style="width:90%"></i></div><div class="score-row__val">9.0<small>/10</small></div></div>
-                        <div class="score-row"><div class="score-row__label">Role alignment<span>Backend platform ownership</span></div><div class="score-row__bar"><i style="width:88%"></i></div><div class="score-row__val">8.8<small>/10</small></div></div>
-                        <div class="score-row"><div class="score-row__label">Gaps to close<span>Kubernetes depth</span></div><div class="score-row__bar"><i style="width:62%;background:#F5C66B"></i></div><div class="score-row__val">6.2<small>/10</small></div></div>
-                    </div>
                 </div>
             </section>
 
             <section class="section" id="pricing">
-                <div class="section__head section__head--center">
-                    <p class="section-heading__eyebrow">Pricing</p>
-                    <h2>Start free. Upgrade when it pays off.</h2>
-                    <p class="section__sub">Everything you need for a focused job search is free. Pro is for people running several searches at once.</p>
-                </div>
                 <div class="pricing">
                     <article class="price-card">
                         <h3>Free</h3>
-                        <div class="price-card__price">₹0 <small>/ forever</small></div>
-                        <p>For a focused search with one resume.</p>
+                        <div class="price-card__price">₹0</div>
                         <ul>
-                            <li>Resume-matched job search</li>
-                            <li>Fit score and breakdown on every job</li>
-                            <li>Email alerts for strong matches</li>
-                            <li>Applied-job tracking</li>
-                            <li>Google or email sign-in</li>
+                            <li>Resume-matched search</li>
+                            <li>Fit score on every job</li>
+                            <li>Email alerts</li>
                         </ul>
-                        <a class="button button--primary button--lg" href="/login">Get started free</a>
+                        <a class="button button--primary button--lg" href="/login">Get started</a>
                     </article>
                     <article class="price-card price-card--featured">
-                        <span class="price-card__tag">Coming soon</span>
+                        <span class="price-card__tag">Soon</span>
                         <h3>Pro</h3>
                         <div class="price-card__price">Soon</div>
-                        <p>For active seekers who want every edge.</p>
                         <ul>
-                            <li>Everything in Free</li>
-                            <li>Multiple resumes for different roles</li>
-                            <li>More frequent alerts</li>
-                            <li>Deeper match insights and gap analysis</li>
-                            <li>Priority support</li>
+                            <li>Multiple resumes</li>
+                            <li>Deeper insights</li>
                         </ul>
-                        <a class="button button--ghost button--lg" href="/contact">Join the waitlist</a>
+                        <a class="button button--ghost button--lg" href="/contact">Waitlist</a>
                     </article>
-                </div>
-            </section>
-
-            <section class="section" id="faq">
-                <div class="section__head section__head--center">
-                    <p class="section-heading__eyebrow">FAQ</p>
-                    <h2>Common questions</h2>
-                </div>
-                <div class="faq">
-                    <details class="faq-item"><summary>How does the fit score work?</summary><p>We compare each job description with your resume — skills, experience level and role alignment — and score the match from 1 to 10. Open any job to see the breakdown: what matched, and what is missing.</p></details>
-                    <details class="faq-item"><summary>Do I need a password?</summary><p>No. Continue with Google, or sign in with a one-time code sent to your email. There is no password to create, remember or leak.</p></details>
-                    <details class="faq-item"><summary>What happens to my resume?</summary><p>It is used only to score jobs and power your alerts. We do not sell your data. See our <a href="/privacy">Privacy Policy</a> for details, and contact us any time to delete your data.</p></details>
-                    <details class="faq-item"><summary>Will alerts spam my inbox?</summary><p>No — you set the schedule and the minimum fit score. If nothing clears your bar, nothing is sent. Most users set 8+ and hear from us only when a genuinely strong match appears.</p></details>
-                    <details class="faq-item"><summary>Is ApplyDesk free?</summary><p>Yes. Resume-matched search, fit scores, alerts and application tracking are free. A Pro plan with multiple resumes and deeper insights is coming soon.</p></details>
                 </div>
             </section>
 
             <section class="cta-band">
-                <h2>Your next job should fit you.</h2>
-                <p>Add your resume once and let every new posting be scored against it. Free to start, two minutes to set up.</p>
+                <h2>Apply less. Apply better.</h2>
                 <a class="button button--primary button--lg" data-guest-only href="/login">Get started free</a>
-                <a class="button button--primary button--lg" data-auth-only hidden href="/app/search">Search matched jobs</a>
+                <a class="button button--primary button--lg" data-auth-only hidden href="/app/search">Search jobs</a>
             </section>
         </main>
 
         <footer class="site-footer">
-            <div class="site-footer__brand">
-                <strong>ApplyDesk</strong>
-                <p>Resume-matched job search with a fit score on every role — so you apply less, and apply better.</p>
-            </div>
-            <nav class="site-footer__nav" aria-label="Product">
-                <a href="#how">How it works</a>
-                <a href="#scoring">Fit score</a>
-                <a href="#pricing">Pricing</a>
-                <a href="#faq">FAQ</a>
-            </nav>
-            <nav class="site-footer__nav" aria-label="Company">
-                <a href="/app/search">Search jobs</a>
-                <a href="/app/alerts">Job alerts</a>
+            <div class="site-footer__brand"><strong>ApplyDesk</strong></div>
+            <nav class="site-footer__nav" aria-label="Footer">
+                <a href="/app/search">Search</a>
+                <a href="/app/alerts">Alerts</a>
                 <a href="/contact">Contact</a>
-                <a href="/login" data-guest-only>Sign in</a>
-            </nav>
-            <nav class="site-footer__nav" aria-label="Legal">
                 <a href="/terms">Terms</a>
                 <a href="/privacy">Privacy</a>
+                <a href="/login" data-guest-only>Sign in</a>
             </nav>
-            <div class="site-footer__legal"><span>© ApplyDesk Cloud. All rights reserved.</span><span>Made for focused job seekers.</span></div>
+            <div class="site-footer__legal"><span>© ApplyDesk Cloud</span></div>
         </footer>
     </div>
     <script type="module" src="/app/app.js"></script>

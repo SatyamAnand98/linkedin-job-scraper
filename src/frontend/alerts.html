@@ -4,8 +4,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ApplyDesk Cloud | Job Alerts</title>
+    <title>ApplyDesk Cloud | Resume-Match Job Alerts</title>
     <link rel="stylesheet" href="/app/styles.css">
+
+    <meta name="description" content="Create resume-aware job alerts so only the strongest matching roles reach your inbox.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="ApplyDesk Cloud">
+    <meta name="theme-color" content="#020617">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://jobs.satyamanand.in/app/alerts">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="ApplyDesk Cloud">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ApplyDesk Cloud | Resume-Match Job Alerts">
+    <meta property="og:description" content="Create resume-aware job alerts so only the strongest matching roles reach your inbox.">
+    <meta property="og:url" content="https://jobs.satyamanand.in/app/alerts">
+    <meta property="og:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ApplyDesk Cloud | Resume-Match Job Alerts">
+    <meta name="twitter:description" content="Create resume-aware job alerts so only the strongest matching roles reach your inbox.">
+    <meta name="twitter:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta name="twitter:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
 </head>
 
 <body data-page="alerts" data-requires-auth="true">
@@ -16,7 +39,6 @@
                     <span class="brand__mark">AD</span>
                     <span class="brand__text">
                         <strong>ApplyDesk Cloud</strong>
-                        <span>Alerts</span>
                     </span>
                 </a>
 
@@ -43,27 +65,14 @@
                 <section class="panel panel--form">
                     <div class="panel__header">
                         <div>
-                            <h2>Create alert</h2>
-                            <p class="muted">Build resume-aware alerts so only strong-fit roles hit your inbox.</p>
-                        </div>
+                            <h2>Alerts.</h2>
+                            </div>
                         <button type="button" id="reset-filters" class="button button--ghost">Reset</button>
                     </div>
 
                     <form id="search-form" class="form-grid">
                         <section class="resume-spotlight field--full">
-                            <div class="resume-spotlight__intro">
-                                <div>
-                                    <p class="resume-spotlight__eyebrow">Signature feature</p>
-                                    <h3>Send alerts for jobs that match your resume</h3>
-                                    <p>Attach a resume once and keep the fit range focused so your alerts surface strong matches instead of inbox noise.</p>
-                                </div>
-
-                                <div class="resume-spotlight__badges">
-                                    <span>Resume alerts</span>
-                                    <span>Fit filter</span>
-                                    <span>Focused delivery</span>
-                                </div>
-                            </div>
+                                <h3 class="resume-spotlight__title">Your resume</h3>
 
                             <div class="resume-spotlight__grid">
                                 <label class="field">
@@ -88,9 +97,8 @@
 
                                     <div class="score-range__header">
                                         <div>
-                                            <span class="score-range__title">Resume Match Score</span>
-                                            <p>Only alert on the strongest resume fits. This works like an ATS-style score from 1 to 10.</p>
-                                        </div>
+                                            <span class="score-range__title">Fit score</span>
+                                            </div>
                                     </div>
 
                                     <div class="score-range__control">
@@ -103,22 +111,22 @@
                                     </div>
 
                                     <div class="score-range__legend">
-                                        <span>1 broad fit</span>
-                                        <span>5 balanced</span>
-                                        <span>10 strongest fit</span>
+                                        <span>1</span>
+                                        <span>5</span>
+                                        <span>10</span>
                                     </div>
 
                                     <div class="score-range__values">
                                         <div class="score-range__value">
-                                            <span>Minimum match</span>
+                                            <span>Min</span>
                                             <strong data-score-range-min-label>1</strong>
                                         </div>
 
                                         <button type="button" class="score-range__reset"
-                                            data-score-range-reset>Use full range</button>
+                                            data-score-range-reset>Reset</button>
 
                                         <div class="score-range__value">
-                                            <span>Maximum match</span>
+                                            <span>Max</span>
                                             <strong data-score-range-max-label>10</strong>
                                         </div>
                                     </div>
@@ -130,8 +138,7 @@
                             <div class="section-card__header">
                                 <div>
                                     <h3>Alert</h3>
-                                    <p>Name and delivery email.</p>
-                                </div>
+                                    </div>
                             </div>
 
                             <div class="section-card__grid">
@@ -141,7 +148,7 @@
                                 </label>
 
                                 <label class="field">
-                                    <span>Email for alerts</span>
+                                    <span>Email</span>
                                     <input name="deliveryEmail" type="email" placeholder="you@example.com">
                                 </label>
                             </div>
@@ -151,8 +158,7 @@
                             <div class="section-card__header">
                                 <div>
                                     <h3>Search</h3>
-                                    <p>Reuse these filters for each run. Alerts send up to 10 jobs from page 1.</p>
-                                </div>
+                                    </div>
                             </div>
 
                             <div class="section-card__grid">
@@ -227,14 +233,13 @@
                             <div class="section-card__header">
                                 <div>
                                     <h3>Schedule</h3>
-                                    <p>One line per saved alert.</p>
-                                </div>
+                                    </div>
                             </div>
 
                             <div class="section-card__grid">
                                 <!-- Visual Cron Builder -->
                                 <div class="cron-builder field--full">
-                                    <span class="cron-builder__label">Build a schedule</span>
+                                    
 
                                     <div class="cron-mode-tabs">
                                         <button type="button" class="cron-tab cron-tab--active"
@@ -315,8 +320,7 @@
                                     <span>Schedules</span>
                                     <textarea name="cronExpression" rows="4"
                                         placeholder="0 * * * *&#10;0 18 * * 1-5"></textarea>
-                                    <span class="field__hint">Each line is a separate alert. Duplicate lines are
-                                        ignored.</span>
+                                    <span class="field__hint">One per line.</span>
                                 </label>
 
                                 <div class="actions field--full">
@@ -336,7 +340,7 @@
                     <div class="panel__header panel__header--compact">
                         <div>
                             <h2>Saved alerts</h2>
-                            <p id="alerts-summary" class="muted">View and manage saved alerts.</p>
+                            <p id="alerts-summary" class="muted"></p>
                         </div>
                     </div>
 
@@ -345,8 +349,6 @@
                         <div class="empty-state">No email alerts saved yet.</div>
                     </div>
                 </section>
-            </section>
-            </section>
             </section>
         </main>
     </div>

@@ -4,8 +4,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ApplyDesk Cloud | Search Jobs</title>
+    <title>ApplyDesk Cloud | Resume-Aware Job Search</title>
     <link rel="stylesheet" href="/app/styles.css">
+
+    <meta name="description" content="Search jobs that match your resume, score fit before you apply, and focus on the strongest opportunities.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="ApplyDesk Cloud">
+    <meta name="theme-color" content="#020617">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://jobs.satyamanand.in/app/search">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="ApplyDesk Cloud">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ApplyDesk Cloud | Resume-Aware Job Search">
+    <meta property="og:description" content="Search jobs that match your resume, score fit before you apply, and focus on the strongest opportunities.">
+    <meta property="og:url" content="https://jobs.satyamanand.in/app/search">
+    <meta property="og:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ApplyDesk Cloud | Resume-Aware Job Search">
+    <meta name="twitter:description" content="Search jobs that match your resume, score fit before you apply, and focus on the strongest opportunities.">
+    <meta name="twitter:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta name="twitter:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
 </head>
 
 <body data-page="search" data-requires-auth="true">
@@ -16,7 +39,6 @@
                     <span class="brand__mark">AD</span>
                     <span class="brand__text">
                         <strong>ApplyDesk Cloud</strong>
-                        <span>Search</span>
                     </span>
                 </a>
 
@@ -43,17 +65,8 @@
                 <section class="workspace-shell">
                     <div class="workspace-header">
                         <div>
-                            <p class="section-heading__eyebrow">Search</p>
-                            <h2>Search jobs that fit your resume.</h2>
-                            <p>Upload your resume, score each role for fit, and focus on the jobs worth applying to.</p>
-                        </div>
-
-                        <div class="workspace-badges">
-                            <span>Resume-aware search</span>
-                            <span>ATS-style fit score</span>
-                            <span>Pagination</span>
-                            <span>Saved filters</span>
-                        </div>
+                            <h2>Search.</h2>
+                            </div>
                     </div>
 
                     <section class="layout">
@@ -61,7 +74,7 @@
                             <div class="panel__header">
                                 <div>
                                     <h2>Filters</h2>
-                                    <p class="muted">Set role, location, and fit. Each page returns 10 jobs.</p>
+                                    
                                 </div>
                                 <button type="button" id="reset-filters" class="button button--ghost">Reset</button>
                             </div>
@@ -70,19 +83,7 @@
                                 <input name="pageNumber" type="hidden" value="1">
 
                                 <section class="resume-spotlight field--full">
-                                    <div class="resume-spotlight__intro">
-                                        <div>
-                                            <p class="resume-spotlight__eyebrow">Signature feature</p>
-                                            <h3>Search jobs that match your resume</h3>
-                                            <p>Upload your resume once. ApplyDesk scores each role so you can focus on strong-fit jobs instead of mass applying.</p>
-                                        </div>
-
-                                        <div class="resume-spotlight__badges">
-                                            <span>Resume ranking</span>
-                                            <span>Fit filter</span>
-                                            <span>Alert ready</span>
-                                        </div>
-                                    </div>
+                                    <h3 class="resume-spotlight__title">Your resume</h3>
 
                                     <div class="resume-spotlight__grid">
                                         <label class="field">
@@ -107,9 +108,8 @@
 
                                             <div class="score-range__header">
                                                 <div>
-                                                    <span class="score-range__title">Resume Match Score</span>
-                                                    <p>Keep only the strongest resume fits. This works like an ATS-style score from 1 to 10.</p>
-                                                </div>
+                                                    <span class="score-range__title">Fit score</span>
+                                                    </div>
                                             </div>
 
                                             <div class="score-range__control">
@@ -122,22 +122,22 @@
                                             </div>
 
                                             <div class="score-range__legend">
-                                                <span>1 broad fit</span>
-                                                <span>5 balanced</span>
-                                                <span>10 strongest fit</span>
+                                                <span>1</span>
+                                                <span>5</span>
+                                                <span>10</span>
                                             </div>
 
                                             <div class="score-range__values">
                                                 <div class="score-range__value">
-                                                    <span>Minimum match</span>
+                                                    <span>Min</span>
                                                     <strong data-score-range-min-label>1</strong>
                                                 </div>
 
                                                 <button type="button" class="score-range__reset"
-                                                    data-score-range-reset>Use full range</button>
+                                                    data-score-range-reset>Reset</button>
 
                                                 <div class="score-range__value">
-                                                    <span>Maximum match</span>
+                                                    <span>Max</span>
                                                     <strong data-score-range-max-label>10</strong>
                                                 </div>
                                             </div>

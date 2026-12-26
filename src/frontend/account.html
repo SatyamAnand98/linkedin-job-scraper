@@ -6,6 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ApplyDesk Cloud | Dashboard</title>
     <link rel="stylesheet" href="/app/styles.css">
+
+    <meta name="description" content="Manage your ApplyDesk Cloud account, profile, API key, and upcoming feature access.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="ApplyDesk Cloud">
+    <meta name="theme-color" content="#020617">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://jobs.satyamanand.in/app/account">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="ApplyDesk Cloud">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ApplyDesk Cloud | Dashboard">
+    <meta property="og:description" content="Manage your ApplyDesk Cloud account, profile, API key, and upcoming feature access.">
+    <meta property="og:url" content="https://jobs.satyamanand.in/app/account">
+    <meta property="og:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ApplyDesk Cloud | Dashboard">
+    <meta name="twitter:description" content="Manage your ApplyDesk Cloud account, profile, API key, and upcoming feature access.">
+    <meta name="twitter:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta name="twitter:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
 </head>
 
 <body data-page="account" data-requires-auth="true">
@@ -16,7 +39,6 @@
                     <span class="brand__mark">AD</span>
                     <span class="brand__text">
                         <strong>ApplyDesk Cloud</strong>
-                        <span>Dashboard</span>
                     </span>
                 </a>
 
@@ -48,18 +70,16 @@
                             <div>
                                 <span class="dashboard-card__label">Your account</span>
                                 <h2 data-session-name>ApplyDesk user</h2>
-                                <p class="muted">Signed in and ready.</p>
-                            </div>
+                                </div>
                             <div class="workspace-badges">
                                 <span data-session-state>Signed in</span>
-                                <span>Verified</span>
-                            </div>
+                                </div>
                         </div>
 
                         <ol class="onboarding-steps">
-                            <li><strong>1. Search with your resume</strong><span>See fit scores before you apply.</span><a href="/app/search">Search jobs</a></li>
-                            <li><strong>2. Save an alert</strong><span>Get emailed only when a strong fit appears.</span><a href="/app/alerts">Create alert</a></li>
-                            <li><strong>3. Track applications</strong><span>Mark jobs applied so they stop cluttering results.</span><a href="/app/search">Review jobs</a></li>
+                            <li><strong>Search</strong><a href="/app/search">Search jobs</a></li>
+                            <li><strong>Alerts</strong><a href="/app/alerts">Create alert</a></li>
+                            <li><strong>Applied</strong><a href="/app/search">Review jobs</a></li>
                         </ol>
 
                         <form id="account-form" class="form-grid">
@@ -75,13 +95,13 @@
                             <label class="field">
                                 <span>Name</span>
                                 <input name="signupName" type="text" autocomplete="name"
-                                    placeholder="How you want your profile to appear">
+                                    placeholder="Your name">
                             </label>
 
                             <label class="field">
                                 <span>Email</span>
                                 <input name="signupEmail" type="email" readonly
-                                    placeholder="Loaded from your verified session">
+                                    placeholder="Your email">
                             </label>
 
                             <div class="field field--full">
@@ -100,7 +120,7 @@
                                     <input name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel"
                                         placeholder="415 555 0199" aria-label="Phone number">
                                 </div>
-                                <span class="field__hint">Optional. Only used for account support and future WhatsApp alerts.</span>
+                                <span class="field__hint">Optional.</span>
                             </div>
 
                             <div class="actions field--full">
@@ -109,20 +129,6 @@
                                     title="Reload your profile from the server">↻ Refresh</button>
                             </div>
                         </form>
-                    </article>
-
-                    <article class="dashboard-card">
-                        <span class="dashboard-card__label">Next</span>
-                        <h3>Search</h3>
-                        <p>Find jobs and check fit.</p>
-                        <a class="button button--ghost" href="/app/search">Search</a>
-                    </article>
-
-                    <article class="dashboard-card">
-                        <span class="dashboard-card__label">Alerts</span>
-                        <h3>Alerts</h3>
-                        <p>Save searches and get updates.</p>
-                        <a class="button button--ghost" href="/app/alerts">Alerts</a>
                     </article>
                 </section>
             </section>

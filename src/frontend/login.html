@@ -3,8 +3,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ApplyDesk Cloud | Simple Email Login</title>
+    <title>ApplyDesk Cloud | Sign In</title>
     <link rel="stylesheet" href="/app/styles.css">
+
+    <meta name="description" content="Sign in to ApplyDesk Cloud with Google or email to access resume-aware job search, fit scoring, and saved alerts.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="ApplyDesk Cloud">
+    <meta name="theme-color" content="#020617">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://jobs.satyamanand.in/login">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="ApplyDesk Cloud">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ApplyDesk Cloud | Sign In">
+    <meta property="og:description" content="Sign in to ApplyDesk Cloud with Google or email to access resume-aware job search, fit scoring, and saved alerts.">
+    <meta property="og:url" content="https://jobs.satyamanand.in/login">
+    <meta property="og:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ApplyDesk Cloud | Sign In">
+    <meta name="twitter:description" content="Sign in to ApplyDesk Cloud with Google or email to access resume-aware job search, fit scoring, and saved alerts.">
+    <meta name="twitter:image" content="https://jobs.satyamanand.in/social-preview.png">
+    <meta name="twitter:image:alt" content="ApplyDesk Cloud preview showing resume-aware job search and fit scoring.">
 </head>
 <body data-page="login" data-auth-mode="login" data-auth-redirect="/app/account">
     <div class="page-shell">
@@ -14,7 +37,6 @@
                     <span class="brand__mark">AD</span>
                     <span class="brand__text">
                         <strong>ApplyDesk Cloud</strong>
-                        <span>Google or email login</span>
                     </span>
                 </a>
 
@@ -38,9 +60,8 @@
                     <div class="auth-card">
                         <div class="auth-card__header">
                             <div>
-                                <p class="section-heading__eyebrow">Login</p>
-                                <h1>Welcome back.</h1>
-                                <p class="muted">Continue with Google, or use a one-time email code. No password to remember.</p>
+                                <h1>Welcome.</h1>
+                                <p class="muted">Google, or an email code.</p>
                             </div>
                         </div>
 
@@ -48,7 +69,7 @@
 
                         <div class="auth-providers">
                             <a id="google-login" class="button button--google" href="/v1/auth/google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Continue with Google</span></a>
-                            <div class="auth-divider" aria-hidden="true"><span>or with email</span></div>
+                            <div class="auth-divider" aria-hidden="true"><span>or</span></div>
                         </div>
 
                         <form id="account-form" class="form-grid form-grid--auth">
@@ -62,7 +83,7 @@
                             </div>
 
                             <label class="field field--full" data-otp-field hidden>
-                                <span>One-time password</span>
+                                <span>Code</span>
                                 <input name="signupOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" disabled>
                                 <span class="field__hint" data-otp-hint>Request OTP first.</span>
                             </label>
@@ -80,13 +101,12 @@
         <footer class="site-footer">
             <div class="site-footer__brand">
                 <strong>ApplyDesk Cloud</strong>
-                <p>One account for resume-aware search, fit scoring, and alerts.</p>
             </div>
 
             <nav class="site-footer__nav" aria-label="Footer">
                 <a href="/">Home</a>
-                <a href="/terms">Terms &amp; Conditions</a>
-                <a href="/contact">Contact Us</a>
+                <a href="/terms">Terms</a>
+                <a href="/contact">Contact</a>
             </nav>
         </footer>
     </div>
