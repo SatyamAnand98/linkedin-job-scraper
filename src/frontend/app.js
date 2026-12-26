@@ -583,18 +583,37 @@ function bootstrap() {
         }
     });
     let resumeUrlAutofillTimer = null;
-    getField('resumeUrl')?.addEventListener('input', (event) => {
+    const resumeUrlField = getField('resumeUrl');
+    const scheduleResumeUrlAutofill = (delayMs) => {
         persistPreferences();
-        const resumeUrl = event.target.value.trim();
+        const resumeUrl = resumeUrlField?.value?.trim() ?? '';
         clearTimeout(resumeUrlAutofillTimer);
         if (!resumeUrl) {
+            lastAutofilledResumeUrl = '';
             setResumeAutofillState('');
             return;
         }
+        if (!normalizeResumeUrl(resumeUrl)) {
+            setResumeAutofillState('Paste the full resume link — fields fill automatically.');
+            return;
+        }
+        // No Enter / blur needed: typing or pasting alone triggers the read
+        // after a short pause, so a half-typed link is never fetched.
         resumeUrlAutofillTimer = setTimeout(() => {
             void autofillFromResume({ resumeUrl });
-        }, 900);
+        }, delayMs);
+    };
+    resumeUrlField?.addEventListener('input', (event) => {
+        const pasted = event.inputType === 'insertFromPaste'
+            || event.inputType === 'insertFromDrop';
+        scheduleResumeUrlAutofill(pasted ? 250 : 700);
     });
+    // Backup paths only (autofill, browser restore, leaving the field) —
+    // the input handler above is what makes this work without Enter.
+    resumeUrlField?.addEventListener('change', () => scheduleResumeUrlAutofill(0));
+    if (resumeUrlField?.value?.trim()) {
+        scheduleResumeUrlAutofill(600);
+    }
     getField('cronExpression')?.addEventListener('input', persistPreferences);
     refreshSessionButton?.addEventListener('click', async () => {
         try {
@@ -1437,7 +1456,8 @@ function buildPayload(currentForm) {
         workType: selectedValues('workType'),
         contractType: selectedValues('contractType'),
         experienceLevel: selectedValues('experienceLevel'),
-        resumeUrl: currentForm?.elements?.resumeUrl?.value?.trim?.() ?? '',
+        resumeUrl: normalizeResumeUrl(currentForm?.elements?.resumeUrl?.value)
+            || (currentForm?.elements?.resumeUrl?.value?.trim?.() ?? ''),
         resumeFile: currentForm?.elements?.resumeFile?.files?.[0] ?? null,
         resumeMatchMinScore: parseOptionalNumber(currentForm?.elements?.resumeMatchMinScore?.value ?? ''),
         resumeMatchMaxScore: parseOptionalNumber(currentForm?.elements?.resumeMatchMaxScore?.value ?? ''),
@@ -1623,23 +1643,41 @@ function setResumeAutofillState(message) {
     }
 }
 
-async function autofillFromResume({ resumeUrl = '', resumeFile = null } = {}) {
+function normalizeResumeUrl(value) {
+    const raw = `${value ?? ''}`.trim();
+    if (!raw || /\s/.test(raw)) {
+        return '';
+    }
+    // People paste links like "satyamanand.in/resume" without a scheme;
+    // that used to fail URL parsing silently and nothing ever filled.
+    const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`;
+    let parsedUrl;
+    try {
+        parsedUrl = new URL(withScheme);
+    } catch {
+        return '';
+    }
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        return '';
+    }
+    const host = parsedUrl.hostname;
+    if (host !== 'localhost' && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host)) {
+        return '';
+    }
+    return parsedUrl.href;
+}
+
+async function autofillFromResume({ resumeUrl: rawResumeUrl = '', resumeFile = null } = {}) {
+    const resumeUrl = rawResumeUrl ? normalizeResumeUrl(rawResumeUrl) : '';
     if (!searchForm || (!resumeUrl && !resumeFile)) {
         return;
     }
-    if (resumeUrl) {
-        let parsedUrl;
-        try {
-            parsedUrl = new URL(resumeUrl);
-        } catch {
-            return;
-        }
-        if (!['http:', 'https:'].includes(parsedUrl.protocol) || resumeUrl === lastAutofilledResumeUrl) {
-            return;
-        }
+    if (resumeUrl && resumeUrl === lastAutofilledResumeUrl) {
+        return;
     }
     const apiKey = getActiveApiKey();
     if (!apiKey) {
+        setResumeAutofillState('Log in to auto-fill from your resume link.');
         return;
     }
 
@@ -1669,10 +1707,16 @@ async function autofillFromResume({ resumeUrl = '', resumeFile = null } = {}) {
         if (sequence !== resumeAutofillSequence) {
             return;
         }
+        // The link may have been edited while this read was in flight;
+        // the newer input already scheduled its own read.
+        if (resumeUrl && normalizeResumeUrl(getField('resumeUrl')?.value) !== resumeUrl) {
+            return;
+        }
         applyResumeAutofill(response.autofill ?? {});
     } catch {
         if (sequence === resumeAutofillSequence) {
-            setResumeAutofillState('Could not read that resume — fill the fields manually.');
+            lastAutofilledResumeUrl = '';
+            setResumeAutofillState('Could not read that resume link yet — check it, fields fill automatically once it works.');
         }
     }
 }
