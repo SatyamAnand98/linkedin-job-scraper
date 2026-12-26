@@ -8,7 +8,7 @@ import { createNoopLogger } from '../scraper/utils.js';
 import { createEmailService } from '../services/email-service.js';
 import { createJobsDeliveryService } from '../services/jobs-delivery-service.js';
 import { createJobsService } from '../services/jobs-service.js';
-import { MAX_RESUME_FILE_BYTES } from '../services/resume-match-service.js';
+import { MAX_RESUME_FILE_BYTES, parseResumeForAutofill } from '../services/resume-match-service.js';
 import { BlobAlertRepository } from '../storage/blob-alert-repository.js';
 import { BlobRunRepository } from '../storage/blob-run-repository.js';
 import { FileAlertRepository } from '../storage/file-alert-repository.js';
@@ -753,6 +753,23 @@ export function createApiServer(options = {}) {
             reply.send({ identity });
         } catch (error) {
             replyWithError(reply, error);
+        }
+    });
+
+    server.post('/v1/resume/autofill', { preHandler: requirePermission('jobs:run') }, async (request, reply) => {
+        try {
+            await ensureInitialized();
+            const input = await parseJobsSearchRequest(request);
+            const autofill = await parseResumeForAutofill({
+                resumeUrl: input.resumeUrl,
+                resumeFile: input.resumeFile,
+            });
+            reply.header('cache-control', 'no-store').send({ autofill });
+        } catch (error) {
+            replyWithError(reply, Object.assign(error, {
+                statusCode: error.statusCode ?? 400,
+                code: error.code ?? 'resume_autofill_failed',
+            }));
         }
     });
 

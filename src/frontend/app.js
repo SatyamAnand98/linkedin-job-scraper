@@ -42,6 +42,7 @@ const refreshAlertsButton = isBrowser ? document.querySelector('#refresh-alerts'
 const jobCardTemplate = isBrowser ? document.querySelector('#job-card-template') : null;
 const selectiveResetButtons = isBrowser ? [...document.querySelectorAll('[data-reset-target]')] : [];
 const resumeFileState = isBrowser ? document.querySelector('#resume-file-state') : null;
+const resumeAutofillState = isBrowser ? document.querySelector('#resume-autofill-state') : null;
 const alertsList = isBrowser ? document.querySelector('#alerts-list') : null;
 const alertsSummary = isBrowser ? document.querySelector('#alerts-summary') : null;
 const cronPresetButtons = isBrowser ? [...document.querySelectorAll('[data-cron-value]')] : [];
@@ -572,7 +573,28 @@ function bootstrap() {
             await refreshSessionProfile({ silent: true });
         }
     });
-    getField('resumeFile')?.addEventListener('change', updateResumeFileState);
+    getField('resumeFile')?.addEventListener('change', () => {
+        updateResumeFileState();
+        const file = readFileValue('resumeFile');
+        if (file) {
+            void autofillFromResume({ resumeFile: file });
+        } else {
+            setResumeAutofillState('');
+        }
+    });
+    let resumeUrlAutofillTimer = null;
+    getField('resumeUrl')?.addEventListener('input', (event) => {
+        persistPreferences();
+        const resumeUrl = event.target.value.trim();
+        clearTimeout(resumeUrlAutofillTimer);
+        if (!resumeUrl) {
+            setResumeAutofillState('');
+            return;
+        }
+        resumeUrlAutofillTimer = setTimeout(() => {
+            void autofillFromResume({ resumeUrl });
+        }, 900);
+    });
     getField('cronExpression')?.addEventListener('input', persistPreferences);
     refreshSessionButton?.addEventListener('click', async () => {
         try {
@@ -1359,6 +1381,8 @@ function resetField(fieldName) {
         });
     } else if (field.type === 'file') {
         field.value = '';
+        resumeAutofillSequence += 1;
+        setResumeAutofillState('');
         updateResumeFileState();
     } else {
         field.value = '';
@@ -1580,6 +1604,103 @@ function updateResumeFileState() {
     resumeFileState.textContent = file
         ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB`
         : 'No file selected';
+}
+
+const EXPERIENCE_LEVEL_LABELS = {
+    1: 'Internship',
+    2: 'Entry level',
+    3: 'Associate',
+    4: 'Mid-Senior level',
+    5: 'Director',
+};
+
+let resumeAutofillSequence = 0;
+let lastAutofilledResumeUrl = '';
+
+function setResumeAutofillState(message) {
+    if (resumeAutofillState) {
+        resumeAutofillState.textContent = message;
+    }
+}
+
+async function autofillFromResume({ resumeUrl = '', resumeFile = null } = {}) {
+    if (!searchForm || (!resumeUrl && !resumeFile)) {
+        return;
+    }
+    if (resumeUrl) {
+        let parsedUrl;
+        try {
+            parsedUrl = new URL(resumeUrl);
+        } catch {
+            return;
+        }
+        if (!['http:', 'https:'].includes(parsedUrl.protocol) || resumeUrl === lastAutofilledResumeUrl) {
+            return;
+        }
+    }
+    const apiKey = getActiveApiKey();
+    if (!apiKey) {
+        return;
+    }
+
+    const sequence = ++resumeAutofillSequence;
+    setResumeAutofillState('Reading resume…');
+    try {
+        let response;
+        if (resumeFile) {
+            const formData = new FormData();
+            formData.append('resumeFile', resumeFile);
+            response = await request('/v1/resume/autofill', {
+                method: 'POST',
+                headers: { 'x-api-key': apiKey },
+                body: formData,
+            });
+        } else {
+            response = await request('/v1/resume/autofill', {
+                method: 'POST',
+                headers: {
+                    'x-api-key': apiKey,
+                    'content-type': 'application/json',
+                },
+                body: JSON.stringify({ resumeUrl }),
+            });
+            lastAutofilledResumeUrl = resumeUrl;
+        }
+        if (sequence !== resumeAutofillSequence) {
+            return;
+        }
+        applyResumeAutofill(response.autofill ?? {});
+    } catch {
+        if (sequence === resumeAutofillSequence) {
+            setResumeAutofillState('Could not read that resume — fill the fields manually.');
+        }
+    }
+}
+
+function applyResumeAutofill(autofill) {
+    const filled = [];
+    const setField = (fieldName, value, label) => {
+        const field = getField(fieldName);
+        if (!field || !value) {
+            return;
+        }
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+        filled.push(label ?? value);
+    };
+
+    setField('title', autofill.title);
+    setField('location', autofill.location);
+    setField(
+        'experienceLevel',
+        autofill.experienceLevel,
+        EXPERIENCE_LEVEL_LABELS[autofill.experienceLevel],
+    );
+    persistPreferences();
+    setResumeAutofillState(filled.length
+        ? `Filled from resume: ${filled.join(' · ')}`
+        : 'Resume read — no title, location, or experience found in it.');
 }
 
 function getResultsSortValue() {

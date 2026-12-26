@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 import AdmZip from 'adm-zip';
 
+import { extractResumeAutofill } from './resume-autofill.js';
+
 export const MAX_RESUME_FILE_BYTES = 5 * 1024 * 1024;
 
 let pdfJsModulePromise = null;
@@ -1146,11 +1148,7 @@ function scoreResumeProfileAgainstJob(job, resumeProfile) {
     };
 }
 
-export async function createResumeMatcher({ resumeUrl, resumeFile } = {}) {
-    if (!resumeUrl && !resumeFile) {
-        return null;
-    }
-
+async function loadResumeText({ resumeUrl, resumeFile } = {}) {
     if (resumeUrl && resumeFile) {
         throw httpError(400, 'Provide only one of "resumeUrl" or "resumeFile".');
     }
@@ -1158,7 +1156,28 @@ export async function createResumeMatcher({ resumeUrl, resumeFile } = {}) {
     const document = resumeUrl
         ? await fetchResumeFromUrl(resumeUrl)
         : normalizeUploadedResumeFile(resumeFile);
-    const resumeText = cleanText(await extractResumeText(document));
+    return cleanText(await extractResumeText(document));
+}
+
+export async function parseResumeForAutofill({ resumeUrl, resumeFile } = {}) {
+    if (!resumeUrl && !resumeFile) {
+        throw httpError(400, 'Provide a "resumeUrl" or upload a "resumeFile".');
+    }
+
+    const resumeText = await loadResumeText({ resumeUrl, resumeFile });
+    if (resumeText.length < 40) {
+        throw httpError(400, 'Could not extract enough readable text from the provided resume.');
+    }
+
+    return extractResumeAutofill(resumeText);
+}
+
+export async function createResumeMatcher({ resumeUrl, resumeFile } = {}) {
+    if (!resumeUrl && !resumeFile) {
+        return null;
+    }
+
+    const resumeText = await loadResumeText({ resumeUrl, resumeFile });
     const resumeProfile = buildResumeProfile(resumeText);
 
     if (resumeText.length < 80 || resumeProfile.tokenSet.size < 10) {
