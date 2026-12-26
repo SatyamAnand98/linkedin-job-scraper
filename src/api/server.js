@@ -57,7 +57,7 @@ function createServiceLogger() {
 
 const frontendTextAssetCache = new Map();
 const frontendBinaryAssetCache = new Map();
-const PUBLIC_SITEMAP_PATHS = ['/', '/terms', '/contact'];
+const PUBLIC_SITEMAP_PATHS = ['/', '/terms', '/privacy', '/contact'];
 const FRONTEND_PAGE_METADATA = {
     'index.html': {
         title: 'ApplyDesk Cloud | Search Jobs That Actually Match Your Resume',
@@ -75,9 +75,14 @@ const FRONTEND_PAGE_METADATA = {
         description: 'Review the ApplyDesk Cloud terms and conditions for resume-aware job search, alerts, and account access.',
         robots: 'index,follow,max-image-preview:large',
     },
+    'privacy.html': {
+        title: 'ApplyDesk Cloud | Privacy Policy',
+        description: 'How ApplyDesk Cloud collects, uses, and deletes your account, resume, and alert data.',
+        robots: 'index,follow,max-image-preview:large',
+    },
     'login.html': {
-        title: 'ApplyDesk Cloud | Email Login',
-        description: 'Log in to ApplyDesk Cloud and access resume-aware job search, ATS-style fit scoring, and saved alerts.',
+        title: 'ApplyDesk Cloud | Sign In',
+        description: 'Sign in to ApplyDesk Cloud with Google or email to access resume-aware job search, fit scoring, and saved alerts.',
         robots: 'noindex,nofollow',
     },
     'search.html': {
@@ -504,6 +509,10 @@ export function createApiServer(options = {}) {
 
     server.get('/terms', async (request, reply) => {
         await sendFrontendPage(request, reply, 'terms.html');
+    });
+
+    server.get('/privacy', async (request, reply) => {
+        await sendFrontendPage(request, reply, 'privacy.html');
     });
 
     server.get('/contact', async (request, reply) => {

@@ -56,12 +56,21 @@
                             </div>
                         </div>
 
+                        <ol class="onboarding-steps">
+                            <li><strong>1. Search with your resume</strong><span>See fit scores before you apply.</span><a href="/app/search">Search jobs</a></li>
+                            <li><strong>2. Save an alert</strong><span>Get emailed only when a strong fit appears.</span><a href="/app/alerts">Create alert</a></li>
+                            <li><strong>3. Track applications</strong><span>Mark jobs applied so they stop cluttering results.</span><a href="/app/search">Review jobs</a></li>
+                        </ol>
+
                         <form id="account-form" class="form-grid">
-                            <label class="field field--full">
-                                <span>API key</span>
-                                <input id="api-key" name="apiKey" type="password" autocomplete="off" readonly
-                                    placeholder="Your active API key">
-                            </label>
+                            <details class="field field--full api-key-details">
+                                <summary>Developer API key</summary>
+                                <label class="field field--full">
+                                    <span>API key (keep it secret)</span>
+                                    <input id="api-key" name="apiKey" type="password" autocomplete="off" readonly
+                                        placeholder="Your active API key">
+                                </label>
+                            </details>
 
                             <label class="field">
                                 <span>Name</span>
@@ -91,13 +100,13 @@
                                     <input name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel"
                                         placeholder="415 555 0199" aria-label="Phone number">
                                 </div>
-                                <span class="field__hint">Optional. Add it now to unlock upcoming features as they roll out.</span>
+                                <span class="field__hint">Optional. Only used for account support and future WhatsApp alerts.</span>
                             </div>
 
                             <div class="actions field--full">
                                 <button type="submit" id="save-profile" class="button button--primary">Save profile</button>
                                 <button type="button" id="refresh-session" class="button button--ghost"
-                                    title="Re-sync your session data from the server">↻ Refresh Session</button>
+                                    title="Reload your profile from the server">↻ Refresh</button>
                             </div>
                         </form>
                     </article>
